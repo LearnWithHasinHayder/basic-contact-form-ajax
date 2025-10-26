@@ -23,6 +23,7 @@ class Ajax_Demo_Shortcode_Button{
     }
 
     function demo_call(){
+        check_ajax_referer('demo','nonce');
         wp_send_json_success("Received Ajax Call");
     }
 
