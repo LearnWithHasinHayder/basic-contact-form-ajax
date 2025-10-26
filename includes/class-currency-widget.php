@@ -42,10 +42,17 @@ class Currency_Widget {
     function get_currency_rates() {
         // check_ajax_referer('currency','nonce');
         $nonce = sanitize_text_field($_POST['nonce']);
-        if(!wp_verify_nonce($nonce,'currency')){
+        if (!wp_verify_nonce($nonce, 'currency')) {
             wp_send_json_error('nonce verification failed');
             return;
         }
+        $transient_key = 'currency_cache';
+        $cached_data = get_transient($transient_key);
+        if($cached_data){
+            $cached_data['CACHE'] = '1';
+            wp_send_json_success($cached_data);
+        }
+
         //options / transient
         $api_url = 'https://api.exchangerate-api.com/v4/latest/BDT';
         $response = wp_remote_get($api_url);
@@ -53,13 +60,15 @@ class Currency_Widget {
             $response_data = wp_remote_retrieve_body($response);
             $data = json_decode($response_data, true);
             $result = [
-                'USD' => number_format(1/$data['rates']['USD'],2),
-                'EUR' => number_format(1/$data['rates']['EUR'],2),
-                'GBP' => number_format(1/$data['rates']['GBP'],2),
+                'USD' => number_format(1 / $data['rates']['USD'], 2),
+                'EUR' => number_format(1 / $data['rates']['EUR'], 2),
+                'GBP' => number_format(1 / $data['rates']['GBP'], 2),
             ];
+            
+            set_transient($transient_key, $result, DAY_IN_SECONDS);
             wp_send_json_success($result);
-        }else{
+        } else {
             wp_send_json_error('Failed');
-        }   
+        }
     }
 }
