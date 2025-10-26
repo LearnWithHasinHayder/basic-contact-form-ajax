@@ -30,7 +30,7 @@ class Ajax_Demo {
         new Ajax_Demo_Shortcode_Button();
         new Currency_Widget();
         new AJDM_Contact_Form();
-        // new AJDM_Custom_Post_Types();
+        new AJDM_Custom_Post_Types();
     }
 
     function load_assets() {
